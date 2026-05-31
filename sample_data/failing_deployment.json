@@ -1,0 +1,150 @@
+{
+  "cluster": "prod-us-east-1",
+  "namespace": "payments",
+  "scenario": "Pod restart-looping after v2.4.1 release",
+  "timestamp": "2026-05-31T10:15:00Z",
+  "pods": [
+    {
+      "name": "payments-api-7f8b9c4d6-xk2m1",
+      "status": "CrashLoopBackOff",
+      "restart_count": 8,
+      "age": "12m",
+      "ready": "0/1",
+      "node": "ip-10-0-3-142.ec2.internal",
+      "containers": [
+        {
+          "name": "payments-api",
+          "image": "registry.internal/payments-api:v2.4.1",
+          "state": "waiting",
+          "reason": "CrashLoopBackOff",
+          "last_state": {
+            "terminated": {
+              "exit_code": 1,
+              "reason": "Error",
+              "started_at": "2026-05-31T10:14:30Z",
+              "finished_at": "2026-05-31T10:14:32Z"
+            }
+          },
+          "resources": {
+            "requests": {"cpu": "200m", "memory": "256Mi"},
+            "limits": {"cpu": "500m", "memory": "512Mi"}
+          }
+        }
+      ],
+      "conditions": [
+        {"type": "Initialized", "status": "True"},
+        {"type": "Ready", "status": "False"},
+        {"type": "ContainersReady", "status": "False"},
+        {"type": "PodScheduled", "status": "True"}
+      ],
+      "events": [
+        {"type": "Normal", "reason": "Scheduled", "message": "Successfully assigned payments/payments-api-7f8b9c4d6-xk2m1 to ip-10-0-3-142.ec2.internal", "timestamp": "2026-05-31T10:03:00Z"},
+        {"type": "Normal", "reason": "Pulled", "message": "Container image 'registry.internal/payments-api:v2.4.1' already present on machine", "timestamp": "2026-05-31T10:03:02Z"},
+        {"type": "Normal", "reason": "Created", "message": "Created container payments-api", "timestamp": "2026-05-31T10:03:03Z"},
+        {"type": "Normal", "reason": "Started", "message": "Started container payments-api", "timestamp": "2026-05-31T10:03:04Z"},
+        {"type": "Warning", "reason": "BackOff", "message": "Back-off restarting failed container payments-api in pod payments-api-7f8b9c4d6-xk2m1", "timestamp": "2026-05-31T10:15:00Z"}
+      ]
+    },
+    {
+      "name": "payments-api-7f8b9c4d6-np4r2",
+      "status": "CrashLoopBackOff",
+      "restart_count": 7,
+      "age": "12m",
+      "ready": "0/1",
+      "node": "ip-10-0-3-198.ec2.internal",
+      "containers": [
+        {
+          "name": "payments-api",
+          "image": "registry.internal/payments-api:v2.4.1",
+          "state": "waiting",
+          "reason": "CrashLoopBackOff"
+        }
+      ]
+    },
+    {
+      "name": "payments-worker-5c6d7e8f9-ab3k4",
+      "status": "Running",
+      "restart_count": 0,
+      "age": "3d",
+      "ready": "1/1",
+      "node": "ip-10-0-3-142.ec2.internal"
+    }
+  ],
+  "logs": {
+    "payments-api-7f8b9c4d6-xk2m1": [
+      "2026-05-31T10:14:30.101Z [INFO] Starting payments-api v2.4.1...",
+      "2026-05-31T10:14:30.203Z [INFO] Loading configuration from /etc/config/app.yaml",
+      "2026-05-31T10:14:30.310Z [INFO] Connecting to database...",
+      "2026-05-31T10:14:30.850Z [INFO] Database connection established",
+      "2026-05-31T10:14:30.901Z [INFO] Initializing Redis cache client...",
+      "2026-05-31T10:14:31.502Z [ERROR] Failed to connect to Redis: connection refused at redis-cluster.payments.svc:6380",
+      "2026-05-31T10:14:31.503Z [ERROR] Expected Redis at port 6380 but service is unreachable",
+      "2026-05-31T10:14:31.504Z [FATAL] Cannot start without cache layer. Exiting.",
+      "2026-05-31T10:14:32.000Z [INFO] Shutdown complete"
+    ]
+  },
+  "recent_deployments": [
+    {
+      "name": "payments-api",
+      "revision": 14,
+      "image": "registry.internal/payments-api:v2.4.1",
+      "deployed_at": "2026-05-31T10:02:00Z",
+      "deployed_by": "ci-bot (PR #892)",
+      "replicas": {"desired": 3, "ready": 0, "available": 0},
+      "strategy": "RollingUpdate",
+      "changes": [
+        "Image updated from v2.4.0 to v2.4.1",
+        "ConfigMap 'payments-api-config' updated",
+        "ENV REDIS_PORT changed from 6379 to 6380"
+      ]
+    },
+    {
+      "name": "payments-api",
+      "revision": 13,
+      "image": "registry.internal/payments-api:v2.4.0",
+      "deployed_at": "2026-05-28T14:30:00Z",
+      "deployed_by": "ci-bot (PR #887)",
+      "replicas": {"desired": 3, "ready": 3, "available": 3},
+      "status": "healthy"
+    }
+  ],
+  "config_diff": {
+    "configmap": "payments-api-config",
+    "previous": {
+      "REDIS_HOST": "redis-cluster.payments.svc",
+      "REDIS_PORT": "6379",
+      "REDIS_POOL_SIZE": "10",
+      "DB_HOST": "postgres-primary.payments.svc",
+      "DB_PORT": "5432",
+      "CACHE_TTL": "300",
+      "LOG_LEVEL": "info"
+    },
+    "current": {
+      "REDIS_HOST": "redis-cluster.payments.svc",
+      "REDIS_PORT": "6380",
+      "REDIS_POOL_SIZE": "20",
+      "DB_HOST": "postgres-primary.payments.svc",
+      "DB_PORT": "5432",
+      "CACHE_TTL": "600",
+      "LOG_LEVEL": "debug"
+    }
+  },
+  "services": {
+    "redis-cluster": {
+      "type": "ClusterIP",
+      "port": 6379,
+      "target_port": 6379,
+      "endpoints": ["10.0.3.50:6379", "10.0.3.51:6379", "10.0.3.52:6379"],
+      "status": "healthy"
+    }
+  },
+  "known_issues": [
+    {
+      "id": "KI-2024-042",
+      "title": "Redis port misconfiguration during config migration",
+      "pattern": "connection refused.*redis.*6380",
+      "resolution": "Revert REDIS_PORT to 6379 - Redis cluster runs on default port",
+      "occurrences": 3
+    }
+  ]
+}

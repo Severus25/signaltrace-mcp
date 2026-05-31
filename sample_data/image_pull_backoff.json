@@ -1,0 +1,148 @@
+{
+  "cluster": "staging-eu-central-1",
+  "namespace": "auth",
+  "scenario": "ImagePullBackOff after registry migration - wrong image tag format",
+  "timestamp": "2026-05-29T14:20:00Z",
+  "pods": [
+    {
+      "name": "auth-service-3d4e5f6g7-hi8j9",
+      "status": "ImagePullBackOff",
+      "restart_count": 0,
+      "age": "8m",
+      "ready": "0/1",
+      "node": "ip-10-1-2-55.ec2.internal",
+      "containers": [
+        {
+          "name": "auth-service",
+          "image": "new-registry.internal/platform/auth-service:v5.2.0-rc1",
+          "state": "waiting",
+          "reason": "ImagePullBackOff",
+          "last_state": {}
+        }
+      ],
+      "conditions": [
+        {"type": "Initialized", "status": "True"},
+        {"type": "Ready", "status": "False"},
+        {"type": "ContainersReady", "status": "False"},
+        {"type": "PodScheduled", "status": "True"}
+      ],
+      "events": [
+        {"type": "Normal", "reason": "Scheduled", "message": "Successfully assigned auth/auth-service-3d4e5f6g7-hi8j9 to ip-10-1-2-55.ec2.internal", "timestamp": "2026-05-29T14:12:00Z"},
+        {"type": "Normal", "reason": "Pulling", "message": "Pulling image 'new-registry.internal/platform/auth-service:v5.2.0-rc1'", "timestamp": "2026-05-29T14:12:05Z"},
+        {"type": "Warning", "reason": "Failed", "message": "Failed to pull image 'new-registry.internal/platform/auth-service:v5.2.0-rc1': rpc error: code = NotFound desc = failed to pull and unpack image: manifest for new-registry.internal/platform/auth-service:v5.2.0-rc1 not found", "timestamp": "2026-05-29T14:12:10Z"},
+        {"type": "Warning", "reason": "Failed", "message": "Error: ImagePullBackOff", "timestamp": "2026-05-29T14:20:00Z"}
+      ]
+    },
+    {
+      "name": "auth-service-3d4e5f6g7-kl0m1",
+      "status": "ImagePullBackOff",
+      "restart_count": 0,
+      "age": "8m",
+      "ready": "0/1",
+      "node": "ip-10-1-2-66.ec2.internal",
+      "containers": [
+        {
+          "name": "auth-service",
+          "image": "new-registry.internal/platform/auth-service:v5.2.0-rc1",
+          "state": "waiting",
+          "reason": "ImagePullBackOff"
+        }
+      ],
+      "events": [
+        {"type": "Warning", "reason": "Failed", "message": "Failed to pull image 'new-registry.internal/platform/auth-service:v5.2.0-rc1': manifest not found", "timestamp": "2026-05-29T14:12:12Z"}
+      ]
+    },
+    {
+      "name": "auth-service-old-2c3d4e5f6-ab1c2",
+      "status": "Running",
+      "restart_count": 0,
+      "age": "14d",
+      "ready": "1/1",
+      "node": "ip-10-1-2-55.ec2.internal",
+      "containers": [
+        {
+          "name": "auth-service",
+          "image": "old-registry.internal/auth-service:v5.1.3",
+          "state": "running"
+        }
+      ]
+    }
+  ],
+  "logs": {
+    "auth-service-3d4e5f6g7-hi8j9": [
+      "No application logs - container never started (ImagePullBackOff)"
+    ]
+  },
+  "recent_deployments": [
+    {
+      "name": "auth-service",
+      "revision": 22,
+      "image": "new-registry.internal/platform/auth-service:v5.2.0-rc1",
+      "deployed_at": "2026-05-29T14:10:00Z",
+      "deployed_by": "devops-team (registry migration)",
+      "replicas": {"desired": 2, "ready": 0, "available": 0},
+      "changes": [
+        "Registry migrated from old-registry.internal to new-registry.internal",
+        "Image path changed: auth-service -> platform/auth-service",
+        "Tag format changed: v5.1.3 -> v5.2.0-rc1",
+        "Image NOT yet pushed to new registry"
+      ]
+    },
+    {
+      "name": "auth-service",
+      "revision": 21,
+      "image": "old-registry.internal/auth-service:v5.1.3",
+      "deployed_at": "2026-05-15T09:00:00Z",
+      "deployed_by": "ci-bot (PR #331)",
+      "replicas": {"desired": 2, "ready": 2, "available": 2},
+      "status": "healthy"
+    }
+  ],
+  "config_diff": {
+    "configmap": "auth-service-config",
+    "previous": {
+      "REGISTRY_URL": "old-registry.internal",
+      "IMAGE_PATH": "auth-service",
+      "AUTH_PROVIDER": "okta",
+      "SESSION_TTL": "3600"
+    },
+    "current": {
+      "REGISTRY_URL": "new-registry.internal",
+      "IMAGE_PATH": "platform/auth-service",
+      "AUTH_PROVIDER": "okta",
+      "SESSION_TTL": "3600"
+    }
+  },
+  "services": {
+    "auth-service": {
+      "type": "ClusterIP",
+      "port": 443,
+      "target_port": 8443,
+      "endpoints": ["10.1.2.100:8443"],
+      "status": "degraded"
+    }
+  },
+  "metrics": {
+    "auth_requests_per_second": [
+      {"timestamp": "2026-05-29T14:00:00Z", "value": 500},
+      {"timestamp": "2026-05-29T14:10:00Z", "value": 500},
+      {"timestamp": "2026-05-29T14:15:00Z", "value": 250},
+      {"timestamp": "2026-05-29T14:20:00Z", "value": 250}
+    ],
+    "auth_error_rate_percent": [
+      {"timestamp": "2026-05-29T14:00:00Z", "value": 0.1},
+      {"timestamp": "2026-05-29T14:10:00Z", "value": 0.1},
+      {"timestamp": "2026-05-29T14:15:00Z", "value": 12.5},
+      {"timestamp": "2026-05-29T14:20:00Z", "value": 25.0}
+    ]
+  },
+  "known_issues": [
+    {
+      "id": "KI-2024-102",
+      "title": "Registry migration requires image push before deployment update",
+      "pattern": "manifest.*not found|ImagePullBackOff.*new-registry",
+      "resolution": "Push image to new registry first, then update deployment. Use: docker pull old-registry.internal/auth-service:v5.1.3 && docker tag ... && docker push new-registry.internal/platform/auth-service:v5.1.3",
+      "occurrences": 1
+    }
+  ]
+}

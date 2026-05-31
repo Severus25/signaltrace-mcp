@@ -1,0 +1,210 @@
+{
+  "cluster": "prod-ap-south-1",
+  "namespace": "orders",
+  "scenario": "Cascading failure - database connection pool exhausted after upstream timeout changes",
+  "timestamp": "2026-05-31T03:30:00Z",
+  "pods": [
+    {
+      "name": "order-service-8h9i0j1k2-lm3n4",
+      "status": "Running",
+      "restart_count": 3,
+      "age": "45m",
+      "ready": "1/1",
+      "node": "ip-10-2-1-30.ec2.internal",
+      "containers": [
+        {
+          "name": "order-service",
+          "image": "registry.internal/order-service:v4.8.0",
+          "state": "running",
+          "resources": {
+            "requests": {"cpu": "500m", "memory": "1Gi"},
+            "limits": {"cpu": "2000m", "memory": "2Gi"}
+          }
+        }
+      ],
+      "events": [
+        {"type": "Normal", "reason": "Started", "message": "Started container order-service", "timestamp": "2026-05-31T03:15:00Z"},
+        {"type": "Warning", "reason": "Unhealthy", "message": "Readiness probe failed: HTTP probe failed with statuscode: 503", "timestamp": "2026-05-31T03:00:00Z"},
+        {"type": "Warning", "reason": "Unhealthy", "message": "Liveness probe failed: HTTP probe failed with statuscode: 503", "timestamp": "2026-05-31T03:05:00Z"}
+      ]
+    },
+    {
+      "name": "order-service-8h9i0j1k2-op5q6",
+      "status": "Running",
+      "restart_count": 2,
+      "age": "45m",
+      "ready": "1/1",
+      "node": "ip-10-2-1-31.ec2.internal",
+      "containers": [
+        {
+          "name": "order-service",
+          "image": "registry.internal/order-service:v4.8.0",
+          "state": "running"
+        }
+      ]
+    },
+    {
+      "name": "order-service-8h9i0j1k2-rs7t8",
+      "status": "CrashLoopBackOff",
+      "restart_count": 6,
+      "age": "45m",
+      "ready": "0/1",
+      "node": "ip-10-2-1-32.ec2.internal",
+      "containers": [
+        {
+          "name": "order-service",
+          "image": "registry.internal/order-service:v4.8.0",
+          "state": "waiting",
+          "reason": "CrashLoopBackOff",
+          "last_state": {
+            "terminated": {
+              "exit_code": 1,
+              "reason": "Error",
+              "started_at": "2026-05-31T03:28:00Z",
+              "finished_at": "2026-05-31T03:29:30Z"
+            }
+          }
+        }
+      ],
+      "events": [
+        {"type": "Warning", "reason": "BackOff", "message": "Back-off restarting failed container order-service", "timestamp": "2026-05-31T03:30:00Z"}
+      ]
+    },
+    {
+      "name": "payment-gateway-5a6b7c8d9-ef0g1",
+      "status": "Running",
+      "restart_count": 0,
+      "age": "7d",
+      "ready": "1/1",
+      "node": "ip-10-2-1-30.ec2.internal"
+    },
+    {
+      "name": "inventory-service-2e3f4g5h6-ij7k8",
+      "status": "Running",
+      "restart_count": 0,
+      "age": "3d",
+      "ready": "1/1",
+      "node": "ip-10-2-1-31.ec2.internal"
+    }
+  ],
+  "logs": {
+    "order-service-8h9i0j1k2-lm3n4": [
+      "2026-05-31T02:45:00.000Z [INFO] Order service v4.8.0 starting...",
+      "2026-05-31T02:45:01.000Z [INFO] Database pool initialized: max=20, min=5",
+      "2026-05-31T02:45:02.000Z [INFO] HTTP timeout set to 30000ms (changed from 5000ms)",
+      "2026-05-31T02:50:00.000Z [WARN] Slow query detected: GetOrdersByUser took 12.4s",
+      "2026-05-31T02:55:00.000Z [WARN] Connection pool utilization at 85% (17/20)",
+      "2026-05-31T03:00:00.000Z [ERROR] Connection pool exhausted - all 20 connections in use, 45 requests waiting",
+      "2026-05-31T03:00:01.000Z [ERROR] Request timeout: POST /api/orders/create - waited 30s for DB connection",
+      "2026-05-31T03:02:00.000Z [ERROR] Circuit breaker OPEN for database connections - too many timeouts",
+      "2026-05-31T03:02:01.000Z [ERROR] Returning 503 for all requests - circuit breaker active",
+      "2026-05-31T03:05:00.000Z [WARN] Liveness probe failing - service unhealthy",
+      "2026-05-31T03:10:00.000Z [INFO] Pod restarted by kubelet (liveness probe failure)",
+      "2026-05-31T03:10:05.000Z [INFO] Database pool re-initialized successfully",
+      "2026-05-31T03:10:06.000Z [INFO] Service recovered - circuit breaker CLOSED"
+    ],
+    "order-service-8h9i0j1k2-rs7t8": [
+      "2026-05-31T03:28:00.000Z [INFO] Order service v4.8.0 starting...",
+      "2026-05-31T03:28:01.000Z [INFO] Database pool initialized: max=20, min=5",
+      "2026-05-31T03:28:02.000Z [ERROR] Cannot acquire initial DB connections - pool timeout after 30s",
+      "2026-05-31T03:28:03.000Z [ERROR] Database appears overloaded: active_connections=95/100 across cluster",
+      "2026-05-31T03:29:30.000Z [FATAL] Startup health check failed - unable to establish minimum connections"
+    ]
+  },
+  "recent_deployments": [
+    {
+      "name": "order-service",
+      "revision": 31,
+      "image": "registry.internal/order-service:v4.8.0",
+      "deployed_at": "2026-05-31T02:30:00Z",
+      "deployed_by": "ci-bot (PR #1204)",
+      "replicas": {"desired": 3, "ready": 2, "available": 2},
+      "changes": [
+        "Image updated from v4.7.2 to v4.8.0",
+        "HTTP_TIMEOUT increased from 5000ms to 30000ms",
+        "Added retry logic for failed orders (max 3 retries)",
+        "DB_POOL_SIZE unchanged at 20"
+      ]
+    },
+    {
+      "name": "order-service",
+      "revision": 30,
+      "image": "registry.internal/order-service:v4.7.2",
+      "deployed_at": "2026-05-25T11:00:00Z",
+      "deployed_by": "ci-bot (PR #1198)",
+      "replicas": {"desired": 3, "ready": 3, "available": 3},
+      "status": "healthy"
+    }
+  ],
+  "config_diff": {
+    "configmap": "order-service-config",
+    "previous": {
+      "HTTP_TIMEOUT_MS": "5000",
+      "DB_POOL_SIZE": "20",
+      "DB_CONNECTION_TIMEOUT_MS": "5000",
+      "RETRY_MAX_ATTEMPTS": "1",
+      "CIRCUIT_BREAKER_THRESHOLD": "10",
+      "DB_HOST": "postgres-orders.orders.svc"
+    },
+    "current": {
+      "HTTP_TIMEOUT_MS": "30000",
+      "DB_POOL_SIZE": "20",
+      "DB_CONNECTION_TIMEOUT_MS": "30000",
+      "RETRY_MAX_ATTEMPTS": "3",
+      "CIRCUIT_BREAKER_THRESHOLD": "10",
+      "DB_HOST": "postgres-orders.orders.svc"
+    }
+  },
+  "services": {
+    "order-service": {
+      "type": "ClusterIP",
+      "port": 8080,
+      "target_port": 8080,
+      "endpoints": ["10.2.1.100:8080", "10.2.1.101:8080"],
+      "status": "degraded"
+    },
+    "postgres-orders": {
+      "type": "ClusterIP",
+      "port": 5432,
+      "target_port": 5432,
+      "endpoints": ["10.2.1.200:5432"],
+      "status": "healthy",
+      "notes": "max_connections=100, current_active=95"
+    }
+  },
+  "metrics": {
+    "db_active_connections": [
+      {"timestamp": "2026-05-31T02:00:00Z", "value": 35},
+      {"timestamp": "2026-05-31T02:30:00Z", "value": 40},
+      {"timestamp": "2026-05-31T02:45:00Z", "value": 55},
+      {"timestamp": "2026-05-31T03:00:00Z", "value": 85},
+      {"timestamp": "2026-05-31T03:15:00Z", "value": 95},
+      {"timestamp": "2026-05-31T03:30:00Z", "value": 95}
+    ],
+    "order_success_rate_percent": [
+      {"timestamp": "2026-05-31T02:00:00Z", "value": 99.9},
+      {"timestamp": "2026-05-31T02:30:00Z", "value": 99.8},
+      {"timestamp": "2026-05-31T02:45:00Z", "value": 95.2},
+      {"timestamp": "2026-05-31T03:00:00Z", "value": 45.0},
+      {"timestamp": "2026-05-31T03:15:00Z", "value": 60.0},
+      {"timestamp": "2026-05-31T03:30:00Z", "value": 65.0}
+    ],
+    "request_latency_p99_ms": [
+      {"timestamp": "2026-05-31T02:00:00Z", "value": 120},
+      {"timestamp": "2026-05-31T02:30:00Z", "value": 150},
+      {"timestamp": "2026-05-31T02:45:00Z", "value": 4500},
+      {"timestamp": "2026-05-31T03:00:00Z", "value": 30000},
+      {"timestamp": "2026-05-31T03:15:00Z", "value": 28000},
+      {"timestamp": "2026-05-31T03:30:00Z", "value": 25000}
+    ]
+  },
+  "known_issues": [
+    {
+      "id": "KI-2024-156",
+      "title": "Timeout increase without pool size adjustment causes connection exhaustion",
+      "pattern": "pool exhausted|all.*connections in use|waited.*for DB connection",
+      "resolution": "When increasing HTTP_TIMEOUT, proportionally increase DB_POOL_SIZE. Formula: pool_size = (expected_rps * timeout_seconds) / avg_query_time. For 30s timeout with current load, need pool_size >= 60",
+      "occurrences": 4
+    }
+  ]
+}

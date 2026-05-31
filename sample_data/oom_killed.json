@@ -1,0 +1,159 @@
+{
+  "cluster": "prod-us-west-2",
+  "namespace": "catalog",
+  "scenario": "Pod OOMKilled after traffic spike - memory leak in image processing",
+  "timestamp": "2026-05-30T08:45:00Z",
+  "pods": [
+    {
+      "name": "catalog-service-6a7b8c9d0-qw3e4",
+      "status": "OOMKilled",
+      "restart_count": 4,
+      "age": "2h",
+      "ready": "0/1",
+      "node": "ip-10-0-5-77.ec2.internal",
+      "containers": [
+        {
+          "name": "catalog-service",
+          "image": "registry.internal/catalog-service:v3.1.0",
+          "state": "waiting",
+          "reason": "CrashLoopBackOff",
+          "last_state": {
+            "terminated": {
+              "exit_code": 137,
+              "reason": "OOMKilled",
+              "started_at": "2026-05-30T08:40:00Z",
+              "finished_at": "2026-05-30T08:44:55Z"
+            }
+          },
+          "resources": {
+            "requests": {"cpu": "250m", "memory": "512Mi"},
+            "limits": {"cpu": "1000m", "memory": "1Gi"}
+          }
+        }
+      ],
+      "conditions": [
+        {"type": "Initialized", "status": "True"},
+        {"type": "Ready", "status": "False"},
+        {"type": "ContainersReady", "status": "False"},
+        {"type": "PodScheduled", "status": "True"}
+      ],
+      "events": [
+        {"type": "Normal", "reason": "Scheduled", "message": "Successfully assigned catalog/catalog-service-6a7b8c9d0-qw3e4 to ip-10-0-5-77.ec2.internal", "timestamp": "2026-05-30T06:45:00Z"},
+        {"type": "Normal", "reason": "Started", "message": "Started container catalog-service", "timestamp": "2026-05-30T06:45:05Z"},
+        {"type": "Warning", "reason": "OOMKilling", "message": "Memory cgroup out of memory: Killed process 4521 (node) total-vm:1285632kB, anon-rss:1048576kB", "timestamp": "2026-05-30T08:44:55Z"},
+        {"type": "Warning", "reason": "BackOff", "message": "Back-off restarting failed container catalog-service in pod catalog-service-6a7b8c9d0-qw3e4", "timestamp": "2026-05-30T08:45:00Z"}
+      ]
+    },
+    {
+      "name": "catalog-service-6a7b8c9d0-rt5y6",
+      "status": "Running",
+      "restart_count": 0,
+      "age": "5d",
+      "ready": "1/1",
+      "node": "ip-10-0-5-88.ec2.internal",
+      "containers": [
+        {
+          "name": "catalog-service",
+          "image": "registry.internal/catalog-service:v3.1.0",
+          "state": "running",
+          "resources": {
+            "requests": {"cpu": "250m", "memory": "512Mi"},
+            "limits": {"cpu": "1000m", "memory": "1Gi"}
+          }
+        }
+      ]
+    }
+  ],
+  "logs": {
+    "catalog-service-6a7b8c9d0-qw3e4": [
+      "2026-05-30T08:30:00.000Z [INFO] Processing batch of 250 product images",
+      "2026-05-30T08:32:15.000Z [WARN] Memory usage at 72% (737MB/1024MB)",
+      "2026-05-30T08:35:00.000Z [INFO] Processing batch of 500 product images (flash sale triggered)",
+      "2026-05-30T08:38:00.000Z [WARN] Memory usage at 89% (912MB/1024MB)",
+      "2026-05-30T08:40:00.000Z [ERROR] Image resize buffer allocation failed: cannot allocate 128MB contiguous block",
+      "2026-05-30T08:42:00.000Z [WARN] GC pressure high - full GC taking 4.2s",
+      "2026-05-30T08:44:00.000Z [ERROR] Heap space exhausted, OOM imminent",
+      "2026-05-30T08:44:55.000Z [FATAL] Process killed by OOM killer (signal 9)"
+    ]
+  },
+  "recent_deployments": [
+    {
+      "name": "catalog-service",
+      "revision": 8,
+      "image": "registry.internal/catalog-service:v3.1.0",
+      "deployed_at": "2026-05-28T10:00:00Z",
+      "deployed_by": "ci-bot (PR #445)",
+      "replicas": {"desired": 2, "ready": 1, "available": 1},
+      "changes": [
+        "Added bulk image processing for flash sales",
+        "Image updated from v3.0.2 to v3.1.0",
+        "No resource limit changes"
+      ]
+    }
+  ],
+  "config_diff": {
+    "configmap": "catalog-service-config",
+    "previous": {
+      "IMAGE_BATCH_SIZE": "100",
+      "IMAGE_RESIZE_WORKERS": "4",
+      "MAX_IMAGE_SIZE_MB": "10",
+      "ENABLE_FLASH_SALE_BULK": "false"
+    },
+    "current": {
+      "IMAGE_BATCH_SIZE": "500",
+      "IMAGE_RESIZE_WORKERS": "8",
+      "MAX_IMAGE_SIZE_MB": "10",
+      "ENABLE_FLASH_SALE_BULK": "true"
+    }
+  },
+  "services": {
+    "catalog-service": {
+      "type": "ClusterIP",
+      "port": 8080,
+      "target_port": 8080,
+      "endpoints": ["10.0.5.100:8080"],
+      "status": "degraded"
+    }
+  },
+  "metrics": {
+    "memory_usage_mb": [
+      {"timestamp": "2026-05-30T06:00:00Z", "value": 320},
+      {"timestamp": "2026-05-30T07:00:00Z", "value": 380},
+      {"timestamp": "2026-05-30T08:00:00Z", "value": 420},
+      {"timestamp": "2026-05-30T08:15:00Z", "value": 550},
+      {"timestamp": "2026-05-30T08:30:00Z", "value": 737},
+      {"timestamp": "2026-05-30T08:35:00Z", "value": 850},
+      {"timestamp": "2026-05-30T08:40:00Z", "value": 950},
+      {"timestamp": "2026-05-30T08:44:00Z", "value": 1024}
+    ],
+    "request_latency_p99_ms": [
+      {"timestamp": "2026-05-30T06:00:00Z", "value": 45},
+      {"timestamp": "2026-05-30T07:00:00Z", "value": 52},
+      {"timestamp": "2026-05-30T08:00:00Z", "value": 68},
+      {"timestamp": "2026-05-30T08:15:00Z", "value": 230},
+      {"timestamp": "2026-05-30T08:30:00Z", "value": 890},
+      {"timestamp": "2026-05-30T08:35:00Z", "value": 2100},
+      {"timestamp": "2026-05-30T08:40:00Z", "value": 5000},
+      {"timestamp": "2026-05-30T08:44:00Z", "value": 0}
+    ],
+    "requests_per_second": [
+      {"timestamp": "2026-05-30T06:00:00Z", "value": 120},
+      {"timestamp": "2026-05-30T07:00:00Z", "value": 150},
+      {"timestamp": "2026-05-30T08:00:00Z", "value": 180},
+      {"timestamp": "2026-05-30T08:15:00Z", "value": 450},
+      {"timestamp": "2026-05-30T08:30:00Z", "value": 800},
+      {"timestamp": "2026-05-30T08:35:00Z", "value": 1200},
+      {"timestamp": "2026-05-30T08:40:00Z", "value": 300},
+      {"timestamp": "2026-05-30T08:44:00Z", "value": 0}
+    ]
+  },
+  "known_issues": [
+    {
+      "id": "KI-2024-089",
+      "title": "Image processing memory leak under high batch sizes",
+      "pattern": "Image resize buffer allocation failed|OOM.*image",
+      "resolution": "Reduce IMAGE_BATCH_SIZE to <= 200 or increase memory limits to 2Gi for flash sale periods",
+      "occurrences": 2
+    }
+  ]
+}

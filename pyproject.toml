@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-devops"
+version = "1.0.0"
+description = "MCP DevOps / Kubernetes Incident Copilot - diagnose failed deployments, pod crashes, and config issues"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+keywords = ["mcp", "kubernetes", "devops", "incident-response", "observability"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "mcp[cli]>=1.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+demo = ["rich>=13.0.0"]
+dev = ["pytest>=7.0.0", "rich>=13.0.0"]
+
+[project.scripts]
+mcp-devops = "mcp_devops.server:main"
